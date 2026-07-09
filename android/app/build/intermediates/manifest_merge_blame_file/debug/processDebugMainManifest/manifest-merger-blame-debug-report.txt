@@ -1,0 +1,162 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.example.file_mover"
+4    android:versionCode="1"
+5    android:versionName="1.0.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="26"
+9        android:targetSdkVersion="34" />
+10
+11    <!-- Storage permissions -->
+12    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+12-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:4:5-82
+12-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:4:22-79
+13    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+13-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:5:5-80
+13-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:5:22-77
+14    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+14-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:6:5-81
+14-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:6:22-78
+15
+16    <!-- Foreground service permissions -->
+17    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+17-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:9:5-77
+17-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:9:22-74
+18    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+18-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:10:5-89
+18-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:10:22-86
+19
+20    <!-- Notification permission (Android 13+) -->
+21    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+21-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:13:5-77
+21-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:13:22-74
+22
+23    <permission
+23-->[androidx.core:core:1.15.0] C:\Users\24054\.gradle\caches\8.14\transforms\17c6803806c3996f3583deae122f52b4\transformed\core-1.15.0\AndroidManifest.xml:22:5-24:47
+24        android:name="com.example.file_mover.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+24-->[androidx.core:core:1.15.0] C:\Users\24054\.gradle\caches\8.14\transforms\17c6803806c3996f3583deae122f52b4\transformed\core-1.15.0\AndroidManifest.xml:23:9-81
+25        android:protectionLevel="signature" />
+25-->[androidx.core:core:1.15.0] C:\Users\24054\.gradle\caches\8.14\transforms\17c6803806c3996f3583deae122f52b4\transformed\core-1.15.0\AndroidManifest.xml:24:9-44
+26
+27    <uses-permission android:name="com.example.file_mover.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+27-->[androidx.core:core:1.15.0] C:\Users\24054\.gradle\caches\8.14\transforms\17c6803806c3996f3583deae122f52b4\transformed\core-1.15.0\AndroidManifest.xml:26:5-97
+27-->[androidx.core:core:1.15.0] C:\Users\24054\.gradle\caches\8.14\transforms\17c6803806c3996f3583deae122f52b4\transformed\core-1.15.0\AndroidManifest.xml:26:22-94
+28
+29    <application
+29-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:15:5-39:19
+30        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+30-->[androidx.core:core:1.15.0] C:\Users\24054\.gradle\caches\8.14\transforms\17c6803806c3996f3583deae122f52b4\transformed\core-1.15.0\AndroidManifest.xml:28:18-86
+31        android:debuggable="true"
+32        android:extractNativeLibs="false"
+33        android:icon="@mipmap/ic_launcher"
+33-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:17:9-43
+34        android:label="File Mover"
+34-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:16:9-35
+35        android:theme="@style/AppTheme" >
+35-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:18:9-40
+36        <activity
+36-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:20:9-27:20
+37            android:name="com.example.file_mover.MainActivity"
+37-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:21:13-41
+38            android:exported="true" >
+38-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:22:13-36
+39            <intent-filter>
+39-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:23:13-26:29
+40                <action android:name="android.intent.action.MAIN" />
+40-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:24:17-69
+40-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:24:25-66
+41
+42                <category android:name="android.intent.category.LAUNCHER" />
+42-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:25:17-77
+42-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:25:27-74
+43            </intent-filter>
+44        </activity>
+45
+46        <!-- File Monitor Foreground Service -->
+47        <service
+47-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:30:9-38:19
+48            android:name="com.example.file_mover.FileMonitorService"
+48-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:31:13-47
+49            android:enabled="true"
+49-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:32:13-35
+50            android:exported="false"
+50-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:33:13-37
+51            android:foregroundServiceType="specialUse" >
+51-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:34:13-55
+52            <property
+52-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:35:13-37:136
+53                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+53-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:36:17-76
+54                android:value="Monitors a user-defined directory for new files and automatically moves them to a destination folder" />
+54-->C:\Study\MovingScreeshot\android\app\src\main\AndroidManifest.xml:37:17-133
+55        </service>
+56
+57        <provider
+57-->[androidx.emoji2:emoji2:1.3.0] C:\Users\24054\.gradle\caches\8.14\transforms\cbb0c1ca29ff722495725903b462a49a\transformed\emoji2-1.3.0\AndroidManifest.xml:24:9-32:20
+58            android:name="androidx.startup.InitializationProvider"
+58-->[androidx.emoji2:emoji2:1.3.0] C:\Users\24054\.gradle\caches\8.14\transforms\cbb0c1ca29ff722495725903b462a49a\transformed\emoji2-1.3.0\AndroidManifest.xml:25:13-67
+59            android:authorities="com.example.file_mover.androidx-startup"
+59-->[androidx.emoji2:emoji2:1.3.0] C:\Users\24054\.gradle\caches\8.14\transforms\cbb0c1ca29ff722495725903b462a49a\transformed\emoji2-1.3.0\AndroidManifest.xml:26:13-68
+60            android:exported="false" >
+60-->[androidx.emoji2:emoji2:1.3.0] C:\Users\24054\.gradle\caches\8.14\transforms\cbb0c1ca29ff722495725903b462a49a\transformed\emoji2-1.3.0\AndroidManifest.xml:27:13-37
+61            <meta-data
+61-->[androidx.emoji2:emoji2:1.3.0] C:\Users\24054\.gradle\caches\8.14\transforms\cbb0c1ca29ff722495725903b462a49a\transformed\emoji2-1.3.0\AndroidManifest.xml:29:13-31:52
+62                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+62-->[androidx.emoji2:emoji2:1.3.0] C:\Users\24054\.gradle\caches\8.14\transforms\cbb0c1ca29ff722495725903b462a49a\transformed\emoji2-1.3.0\AndroidManifest.xml:30:17-75
+63                android:value="androidx.startup" />
+63-->[androidx.emoji2:emoji2:1.3.0] C:\Users\24054\.gradle\caches\8.14\transforms\cbb0c1ca29ff722495725903b462a49a\transformed\emoji2-1.3.0\AndroidManifest.xml:31:17-49
+64            <meta-data
+64-->[androidx.lifecycle:lifecycle-process:2.6.2] C:\Users\24054\.gradle\caches\8.14\transforms\eb8801db736d363e024c076746281fb0\transformed\lifecycle-process-2.6.2\AndroidManifest.xml:29:13-31:52
+65                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+65-->[androidx.lifecycle:lifecycle-process:2.6.2] C:\Users\24054\.gradle\caches\8.14\transforms\eb8801db736d363e024c076746281fb0\transformed\lifecycle-process-2.6.2\AndroidManifest.xml:30:17-78
+66                android:value="androidx.startup" />
+66-->[androidx.lifecycle:lifecycle-process:2.6.2] C:\Users\24054\.gradle\caches\8.14\transforms\eb8801db736d363e024c076746281fb0\transformed\lifecycle-process-2.6.2\AndroidManifest.xml:31:17-49
+67            <meta-data
+67-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\24054\.gradle\caches\8.14\transforms\bc9dcd126a7cda118f60cef1b910b614\transformed\profileinstaller-1.4.0\AndroidManifest.xml:29:13-31:52
+68                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+68-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\24054\.gradle\caches\8.14\transforms\bc9dcd126a7cda118f60cef1b910b614\transformed\profileinstaller-1.4.0\AndroidManifest.xml:30:17-85
+69                android:value="androidx.startup" />
+69-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\24054\.gradle\caches\8.14\transforms\bc9dcd126a7cda118f60cef1b910b614\transformed\profileinstaller-1.4.0\AndroidManifest.xml:31:17-49
+70        </provider>
+71
+72        <receiver
+72-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\24054\.gradle\caches\8.14\transforms\bc9dcd126a7cda118f60cef1b910b614\transformed\profileinstaller-1.4.0\AndroidManifest.xml:34:9-52:20
+73            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+73-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\24054\.gradle\caches\8.14\transforms\bc9dcd126a7cda118f60cef1b910b614\transformed\profileinstaller-1.4.0\AndroidManifest.xml:35:13-76
+74            android:directBootAware="false"
+74-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\24054\.gradle\caches\8.14\transforms\bc9dcd126a7cda118f60cef1b910b614\transformed\profileinstaller-1.4.0\AndroidManifest.xml:36:13-44
+75            android:enabled="true"
+75-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\24054\.gradle\caches\8.14\transforms\bc9dcd126a7cda118f60cef1b910b614\transformed\profileinstaller-1.4.0\AndroidManifest.xml:37:13-35
+76            android:exported="true"
+76-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\24054\.gradle\caches\8.14\transforms\bc9dcd126a7cda118f60cef1b910b614\transformed\profileinstaller-1.4.0\AndroidManifest.xml:38:13-36
+77            android:permission="android.permission.DUMP" >
+77-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\24054\.gradle\caches\8.14\transforms\bc9dcd126a7cda118f60cef1b910b614\transformed\profileinstaller-1.4.0\AndroidManifest.xml:39:13-57
+78            <intent-filter>
+78-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\24054\.gradle\caches\8.14\transforms\bc9dcd126a7cda118f60cef1b910b614\transformed\profileinstaller-1.4.0\AndroidManifest.xml:40:13-42:29
+79                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+79-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\24054\.gradle\caches\8.14\transforms\bc9dcd126a7cda118f60cef1b910b614\transformed\profileinstaller-1.4.0\AndroidManifest.xml:41:17-91
+79-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\24054\.gradle\caches\8.14\transforms\bc9dcd126a7cda118f60cef1b910b614\transformed\profileinstaller-1.4.0\AndroidManifest.xml:41:25-88
+80            </intent-filter>
+81            <intent-filter>
+81-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\24054\.gradle\caches\8.14\transforms\bc9dcd126a7cda118f60cef1b910b614\transformed\profileinstaller-1.4.0\AndroidManifest.xml:43:13-45:29
+82                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+82-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\24054\.gradle\caches\8.14\transforms\bc9dcd126a7cda118f60cef1b910b614\transformed\profileinstaller-1.4.0\AndroidManifest.xml:44:17-85
+82-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\24054\.gradle\caches\8.14\transforms\bc9dcd126a7cda118f60cef1b910b614\transformed\profileinstaller-1.4.0\AndroidManifest.xml:44:25-82
+83            </intent-filter>
+84            <intent-filter>
+84-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\24054\.gradle\caches\8.14\transforms\bc9dcd126a7cda118f60cef1b910b614\transformed\profileinstaller-1.4.0\AndroidManifest.xml:46:13-48:29
+85                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+85-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\24054\.gradle\caches\8.14\transforms\bc9dcd126a7cda118f60cef1b910b614\transformed\profileinstaller-1.4.0\AndroidManifest.xml:47:17-88
+85-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\24054\.gradle\caches\8.14\transforms\bc9dcd126a7cda118f60cef1b910b614\transformed\profileinstaller-1.4.0\AndroidManifest.xml:47:25-85
+86            </intent-filter>
+87            <intent-filter>
+87-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\24054\.gradle\caches\8.14\transforms\bc9dcd126a7cda118f60cef1b910b614\transformed\profileinstaller-1.4.0\AndroidManifest.xml:49:13-51:29
+88                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+88-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\24054\.gradle\caches\8.14\transforms\bc9dcd126a7cda118f60cef1b910b614\transformed\profileinstaller-1.4.0\AndroidManifest.xml:50:17-95
+88-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\24054\.gradle\caches\8.14\transforms\bc9dcd126a7cda118f60cef1b910b614\transformed\profileinstaller-1.4.0\AndroidManifest.xml:50:25-92
+89            </intent-filter>
+90        </receiver>
+91    </application>
+92
+93</manifest>

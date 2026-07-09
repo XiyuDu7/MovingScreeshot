@@ -2,121 +2,317 @@ package com.example.file_mover
 
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
+import android.content.pm.PackageManager
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Environment
+import android.provider.DocumentsContract
+import android.provider.Settings
 import android.util.Log
-import io.flutter.embedding.android.FlutterActivity
-import io.flutter.embedding.engine.FlutterEngine
-import io.flutter.plugin.common.MethodChannel
+import android.view.View
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.button.MaterialButton
 
-class MainActivity : FlutterActivity() {
+class MainActivity : AppCompatActivity() {
 
     companion object {
         const val TAG = "MainActivity"
-        const val CHANNEL = "com.example.filemover/channel"
         const val PREFS_NAME = "file_mover_prefs"
         const val KEY_SOURCE_PATH = "source_path"
         const val KEY_DEST_PATH = "dest_path"
     }
 
-    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
-        super.configureFlutterEngine(flutterEngine)
+    private lateinit var prefs: SharedPreferences
+    private lateinit var editSourcePath: com.google.android.material.textfield.TextInputEditText
+    private lateinit var editDestPath: com.google.android.material.textfield.TextInputEditText
+    private lateinit var btnToggleService: MaterialButton
+    private lateinit var statusDot: View
+    private lateinit var statusTitle: TextView
+    private lateinit var statusSubtitle: TextView
+    private lateinit var permissionIcon: android.widget.ImageView
+    private lateinit var permissionText: TextView
+    private lateinit var btnGrantPermission: MaterialButton
 
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
-            when (call.method) {
-                "startService" -> handleStartService(call.argument("sourcePath"), call.argument("destPath"), result)
-                "stopService" -> handleStopService(result)
-                "updateDirectories" -> handleUpdateDirectories(call.argument("sourcePath"), call.argument("destPath"), result)
-                "isServiceRunning" -> handleIsServiceRunning(result)
-                else -> result.notImplemented()
+    // ── Directory picker launchers ──
+
+    private val sourcePickerLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocumentTree()
+    ) { uri ->
+        uri?.let {
+            val path = convertUriToPath(it)
+            if (path != null) {
+                editSourcePath.setText(path)
+                Log.d(TAG, "Source directory selected: $path")
+            } else {
+                Toast.makeText(this, "Could not resolve directory path", Toast.LENGTH_SHORT).show()
             }
         }
     }
 
-    private fun handleStartService(sourcePath: String?, destPath: String?, result: MethodChannel.Result) {
-        try {
-            Log.d(TAG, "startService called with sourcePath=$sourcePath, destPath=$destPath")
-
-            if (sourcePath.isNullOrEmpty() || destPath.isNullOrEmpty()) {
-                result.error("INVALID_ARGS", "sourcePath and destPath are required", null)
-                return
+    private val destPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocumentTree()
+    ) { uri ->
+        uri?.let {
+            val path = convertUriToPath(it)
+            if (path != null) {
+                editDestPath.setText(path)
+                Log.d(TAG, "Destination directory selected: $path")
+            } else {
+                Toast.makeText(this, "Could not resolve directory path", Toast.LENGTH_SHORT).show()
             }
+        }
+    }
 
-            val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            prefs.edit()
-                .putString(KEY_SOURCE_PATH, sourcePath)
-                .putString(KEY_DEST_PATH, destPath)
-                .apply()
+    private val storagePermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        updatePermissionUI()
+        updateServiceUI()
+    }
 
+    // ── Lifecycle ──
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+        bindViews()
+        setupListeners()
+        loadSavedPaths()
+        requestNotificationPermission()
+        updatePermissionUI()
+        updateServiceUI()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updatePermissionUI()
+        updateServiceUI()
+    }
+
+    // ── View Binding ──
+
+    private fun bindViews() {
+        editSourcePath = findViewById(R.id.editSourcePath)
+        editDestPath = findViewById(R.id.editDestPath)
+        btnToggleService = findViewById(R.id.btnToggleService)
+        statusDot = findViewById(R.id.statusDot)
+        statusTitle = findViewById(R.id.statusTitle)
+        statusSubtitle = findViewById(R.id.statusSubtitle)
+        permissionIcon = findViewById(R.id.permissionIcon)
+        permissionText = findViewById(R.id.permissionText)
+        btnGrantPermission = findViewById(R.id.btnGrantPermission)
+    }
+
+    // ── Event Listeners ──
+
+    private fun setupListeners() {
+        // Browse buttons
+        findViewById<MaterialButton>(R.id.btnBrowseSource).setOnClickListener {
+            sourcePickerLauncher.launch(null)
+        }
+
+        findViewById<MaterialButton>(R.id.btnBrowseDest).setOnClickListener {
+            destPickerLauncher.launch(null)
+        }
+
+        // Grant permission button
+        btnGrantPermission.setOnClickListener {
+            requestStoragePermission()
+        }
+
+        // Start/Stop service toggle
+        btnToggleService.setOnClickListener {
+            if (FileMonitorService.isRunning) {
+                stopMonitorService()
+            } else {
+                startMonitorService()
+            }
+        }
+    }
+
+    // ── Saved Paths ──
+
+    private fun loadSavedPaths() {
+        val savedSource = prefs.getString(KEY_SOURCE_PATH, null)
+        val savedDest = prefs.getString(KEY_DEST_PATH, null)
+
+        if (!savedSource.isNullOrEmpty()) {
+            editSourcePath.setText(savedSource)
+        }
+        if (!savedDest.isNullOrEmpty()) {
+            editDestPath.setText(savedDest)
+        }
+    }
+
+    private fun savePaths(source: String, dest: String) {
+        prefs.edit()
+            .putString(KEY_SOURCE_PATH, source)
+            .putString(KEY_DEST_PATH, dest)
+            .apply()
+    }
+
+    // ── Service Control ──
+
+    private fun startMonitorService() {
+        if (!Environment.isExternalStorageManager()) {
+            Toast.makeText(this, "Grant 'All Files Access' first", Toast.LENGTH_LONG).show()
+            requestStoragePermission()
+            return
+        }
+
+        val source = editSourcePath.text?.toString()?.trim() ?: ""
+        val dest = editDestPath.text?.toString()?.trim() ?: ""
+
+        if (source.isEmpty() || dest.isEmpty()) {
+            Toast.makeText(this, "Set both source and destination directories", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        try {
+            savePaths(source, dest)
             val intent = Intent(this, FileMonitorService::class.java)
             startForegroundService(intent)
-
             Log.d(TAG, "FileMonitorService started")
-            result.success(true)
+
+            // Small delay to let the service start before updating UI
+            statusDot.postDelayed({ updateServiceUI() }, 500)
         } catch (e: Exception) {
             Log.e(TAG, "Error starting service", e)
-            result.error("START_ERROR", "Failed to start service: ${e.message}", null)
+            Toast.makeText(this, "Failed to start: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 
-    private fun handleStopService(result: MethodChannel.Result) {
+    private fun stopMonitorService() {
         try {
-            Log.d(TAG, "stopService called")
-
             val intent = Intent(this, FileMonitorService::class.java)
             stopService(intent)
-
             Log.d(TAG, "FileMonitorService stopped")
-            result.success(true)
+            updateServiceUI()
         } catch (e: Exception) {
             Log.e(TAG, "Error stopping service", e)
-            result.error("STOP_ERROR", "Failed to stop service: ${e.message}", null)
+            Toast.makeText(this, "Failed to stop: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 
-    private fun handleUpdateDirectories(sourcePath: String?, destPath: String?, result: MethodChannel.Result) {
+    // ── Permissions ──
+
+    private fun requestStoragePermission() {
         try {
-            Log.d(TAG, "updateDirectories called with sourcePath=$sourcePath, destPath=$destPath")
-
-            if (sourcePath.isNullOrEmpty() || destPath.isNullOrEmpty()) {
-                result.error("INVALID_ARGS", "sourcePath and destPath are required", null)
-                return
+            val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
+                addCategory("android.intent.category.DEFAULT")
+                data = Uri.parse("package:$packageName")
             }
-
-            val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            prefs.edit()
-                .putString(KEY_SOURCE_PATH, sourcePath)
-                .putString(KEY_DEST_PATH, destPath)
-                .apply()
-
-            Log.d(TAG, "Directories updated in SharedPreferences")
-
-            // If the service is currently running, restart it to pick up new paths
-            if (FileMonitorService.isRunning) {
-                Log.d(TAG, "Service is running, restarting with new directories")
-
-                val stopIntent = Intent(this, FileMonitorService::class.java)
-                stopService(stopIntent)
-
-                val startIntent = Intent(this, FileMonitorService::class.java)
-                startForegroundService(startIntent)
-
-                Log.d(TAG, "FileMonitorService restarted with updated directories")
-            }
-
-            result.success(true)
+            storagePermissionLauncher.launch(intent)
         } catch (e: Exception) {
-            Log.e(TAG, "Error updating directories", e)
-            result.error("UPDATE_ERROR", "Failed to update directories: ${e.message}", null)
+            // Fallback to general settings
+            val intent = Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
+            storagePermissionLauncher.launch(intent)
         }
     }
 
-    private fun handleIsServiceRunning(result: MethodChannel.Result) {
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                requestPermissions(
+                    arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                    100
+                )
+            }
+        }
+    }
+
+    // ── UI Updates ──
+
+    private fun updatePermissionUI() {
+        val granted = Environment.isExternalStorageManager()
+
+        if (granted) {
+            permissionText.text = "All Files Access Granted"
+            permissionIcon.setImageResource(android.R.drawable.ic_dialog_info)
+            btnGrantPermission.visibility = View.GONE
+        } else {
+            permissionText.text = "Permission Required"
+            permissionIcon.setImageResource(android.R.drawable.ic_dialog_alert)
+            btnGrantPermission.visibility = View.VISIBLE
+        }
+    }
+
+    private fun updateServiceUI() {
+        val running = FileMonitorService.isRunning
+
+        // Status dot
+        val dotDrawable = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(
+                getColor(if (running) R.color.status_active else R.color.status_stopped)
+            )
+        }
+        statusDot.background = dotDrawable
+
+        // Status text
+        statusTitle.text = if (running) "Service Active" else "Service Stopped"
+        statusSubtitle.text = if (running) "Monitoring for new files..." else "Tap Start to begin monitoring"
+
+        // Toggle button
+        btnToggleService.text = if (running) "Stop Service" else "Start Service"
+        btnToggleService.setBackgroundColor(
+            getColor(if (running) R.color.status_stopped else R.color.secondary)
+        )
+
+        // Disable start if no permission
+        if (!running) {
+            btnToggleService.isEnabled = Environment.isExternalStorageManager()
+        } else {
+            btnToggleService.isEnabled = true
+        }
+    }
+
+    // ── URI to Path Conversion ──
+
+    /**
+     * Converts a SAF content URI (from ACTION_OPEN_DOCUMENT_TREE) to an absolute file path.
+     * Works for primary storage and common external storage locations.
+     */
+    private fun convertUriToPath(uri: Uri): String? {
         try {
-            val running = FileMonitorService.isRunning
-            Log.d(TAG, "isServiceRunning: $running")
-            result.success(running)
+            val docId = DocumentsContract.getTreeDocumentId(uri)
+            Log.d(TAG, "Document ID: $docId")
+
+            // Format is usually "primary:path/to/folder" or "XXXX-XXXX:path"
+            val parts = docId.split(":", limit = 2)
+
+            if (parts.size < 2) {
+                // Root of storage selected
+                return if (parts[0] == "primary") {
+                    Environment.getExternalStorageDirectory().absolutePath
+                } else {
+                    "/storage/${parts[0]}"
+                }
+            }
+
+            val storageType = parts[0]
+            val relativePath = parts[1]
+
+            return if (storageType == "primary") {
+                "${Environment.getExternalStorageDirectory().absolutePath}/$relativePath"
+            } else {
+                // External SD card or USB storage
+                "/storage/$storageType/$relativePath"
+            }
         } catch (e: Exception) {
-            Log.e(TAG, "Error checking service status", e)
-            result.error("STATUS_ERROR", "Failed to check service status: ${e.message}", null)
+            Log.e(TAG, "Failed to convert URI to path: $uri", e)
+            return null
         }
     }
 }
